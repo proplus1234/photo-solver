@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ФотоРешалка — фото задания и готовый ответ</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <header class="topbar">
+    <div class="logo">📸 ФотоРешалка</div>
+    <button id="btn-settings" class="icon-btn" title="Настройки" aria-label="Настройки">⚙️</button>
+  </header>
+
+  <main class="wrap">
+
+    <h1 class="title">Сфотографируй задание —<br>получишь <span class="grad-text">решение с объяснением</span></h1>
+    <p class="subtitle">Любой предмет, 1–11 класс. Наведи камеру на задание, нажми кнопку — и ответ появится под кнопкой.</p>
+
+    <section class="card main-card">
+
+      <div class="grades-row">
+        <span class="grades-label">Класс:</span>
+        <div id="grades" class="grades"></div>
+      </div>
+
+      <button id="btn-photo" class="cta">
+        <span class="cta-icon">📷</span>
+        <span class="cta-text">Фото</span>
+      </button>
+      <p class="cta-hint">Нажми — камера откроется после анимации 🎞️</p>
+
+      <div class="alt-actions">
+        <button id="btn-file" class="link-btn">🖼 Выбрать фото из файла</button>
+        <span class="dot-sep">•</span>
+        <button id="btn-text" class="link-btn">⌨️ Ввести задание текстом</button>
+        <input id="file-input" type="file" accept="image/*" hidden>
+      </div>
+
+      <div id="text-panel" class="text-panel" hidden>
+        <textarea id="text-input" rows="3" placeholder="Например: реши уравнение 3x + 7 = 22"></textarea>
+        <button id="btn-solve-text" class="btn primary">Решить текст</button>
+      </div>
+
+      <!-- ─── Ответ появится здесь, под кнопкой «Фото» ─── -->
+      <section id="result" class="result" hidden>
+        <div class="result-head">
+          <img id="result-thumb" class="result-thumb" alt="Фото задания" hidden>
+          <div class="result-meta">
+            <span id="result-grade" class="badge"></span>
+            <span id="result-status" class="result-status"></span>
+          </div>
+        </div>
+        <div id="result-body" class="result-body"></div>
+        <div id="result-actions" class="result-actions" hidden>
+          <button id="btn-copy" class="btn ghost">📋 Копировать</button>
+          <button id="btn-again" class="btn primary">📷 Решить ещё</button>
+        </div>
+      </section>
+
+    </section>
+
+    <p class="footnote">Ответы проверяй — нейросеть может ошибаться, как и любой человек 🙂</p>
+  </main>
+
+  <!-- ══════════ Оверлей камеры: анимация фотоаппарата → живая камера ══════════ -->
+  <div id="camera-overlay" class="camera-overlay" hidden>
+
+    <!-- Этап 1: анимация фотоаппарата -->
+    <div id="anim-stage" class="anim-stage">
+      <svg class="cam-svg" viewBox="0 0 260 210" aria-hidden="true">
+        <defs>
+          <radialGradient id="glassGrad" cx="38%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#6ea8ff"/>
+            <stop offset="55%" stop-color="#27306b"/>
+            <stop offset="100%" stop-color="#0b0d24"/>
+          </radialGradient>
+        </defs>
+        <path class="cam-strap" d="M75 55 q8 -30 32 -30 h46 q24 0 32 30" fill="none"/>
+        <rect class="cam-btn-top" x="152" y="40" width="48" height="16" rx="8"/>
+        <rect class="cam-body" x="28" y="52" width="204" height="128" rx="24"/>
+        <rect class="cam-flash" x="186" y="70" width="30" height="20" rx="7"/>
+        <circle class="cam-focus" cx="130" cy="116" r="54"/>
+        <circle class="cam-lens" cx="130" cy="116" r="46"/>
+        <circle class="cam-glass" cx="130" cy="116" r="35"/>
+        <circle class="cam-iris" cx="130" cy="116" r="27"/>
+        <path class="cam-glint" d="M107 132 a27 27 0 0 1 15 -33"/>
+        <circle class="sparkle s1" cx="46" cy="42" r="4"/>
+        <circle class="sparkle s2" cx="222" cy="36" r="3"/>
+        <circle class="sparkle s3" cx="238" cy="150" r="3.5"/>
+      </svg>
+      <div class="anim-text">Готовим камеру<span class="dots"><i>.</i><i>.</i><i>.</i></span></div>
+    </div>
+
+    <!-- Этап 2: живая камера -->
+    <div id="video-stage" class="video-stage" hidden>
+      <div class="vf-top">
+        <span id="vf-grade" class="badge">5 класс</span>
+        <span class="vf-hint">Помести задание в рамку и нажми ⚪</span>
+      </div>
+      <div class="viewfinder">
+        <video id="cam-video" autoplay playsinline muted></video>
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <div class="scanline"></div>
+      </div>
+      <div class="cam-controls">
+        <button id="btn-upload" class="round-btn side" title="Выбрать из файла">🖼</button>
+        <button id="btn-shutter" class="shutter" title="Сделать снимок" aria-label="Сделать снимок"><span></span></button>
+        <button id="btn-close" class="round-btn side" title="Закрыть">✕</button>
+      </div>
+    </div>
+
+    <!-- Вспышка при снимке -->
+    <div id="flash" class="flash"></div>
+  </div>
+
+  <!-- ══════════ Настройки ══════════ -->
+  <div id="settings-modal" class="modal-backdrop" hidden>
+    <div class="modal card">
+      <h2>⚙️ Настройки</h2>
+      <p class="modal-note">Для распознавания заданий нужен бесплатный AI-ключ (создаётся за минуту, без карты). Ключ хранится только в твоём браузере.</p>
+
+      <label class="field">
+        <span>Сервис</span>
+        <select id="cfg-provider">
+          <option value="gemini">Google Gemini (бесплатный ключ)</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="custom">Свой OpenAI-совместимый</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Ключ API</span>
+        <input id="cfg-key" type="password" autocomplete="off" placeholder="Вставь ключ сюда">
+      </label>
+
+      <label class="field">
+        <span>Модель</span>
+        <input id="cfg-model" type="text" autocomplete="off">
+      </label>
+
+      <label class="field" id="field-baseurl" hidden>
+        <span>Адрес сервера (для режима «Свой»)</span>
+        <input id="cfg-baseurl" type="text" autocomplete="off" placeholder="http://localhost:1234/v1">
+      </label>
+
+      <p id="cfg-help" class="modal-help"></p>
+
+      <div class="modal-actions">
+        <a id="link-key" class="btn ghost" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 Получить ключ</a>
+        <button id="cfg-save" class="btn primary">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
