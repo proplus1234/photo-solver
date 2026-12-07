@@ -1,0 +1,7 @@
+.git/
+README.md
+start.bat
+wrangler.jsonc
+.assetsignore
+node_modules/
+.wrangler/
